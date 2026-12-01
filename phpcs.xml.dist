@@ -1,0 +1,31 @@
+<?xml version="1.0"?>
+<ruleset name="RSA Service Add-ons">
+	<description>WordPress Coding Standards for the Service Add-ons Calculator plugin.</description>
+
+	<file>.</file>
+	<exclude-pattern>/vendor/*</exclude-pattern>
+	<exclude-pattern>/node_modules/*</exclude-pattern>
+
+	<arg name="extensions" value="php"/>
+	<arg value="sp"/>
+
+	<config name="minimum_wp_version" value="6.3"/>
+	<config name="testVersion" value="7.4-"/>
+
+	<rule ref="WordPress">
+		<!-- Class files follow the class-{name}.php convention; namespaced, so no prefix needed. -->
+		<exclude name="WordPress.Files.FileName.InvalidClassFileName"/>
+	</rule>
+
+	<rule ref="WordPress.WP.I18n">
+		<properties>
+			<property name="text_domain" type="array" value="rsa-service-addons"/>
+		</properties>
+	</rule>
+
+	<rule ref="WordPress.NamingConventions.PrefixAllGlobals">
+		<properties>
+			<property name="prefixes" type="array" value="rsa_sa,RSA_SA,rsa,RSA\ServiceAddons"/>
+		</properties>
+	</rule>
+</ruleset>
