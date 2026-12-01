@@ -4,7 +4,7 @@ Tags: services, block, pricing, calculator
 Requires at least: 6.3
 Tested up to: 6.8
 Requires PHP: 7.4
-Stable tag: 1.0.0
+Stable tag: 1.1.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -18,6 +18,9 @@ Services post type plus a block/shortcode showing the 3 most recently updated se
 * Vanilla JS calculator; assets load only on pages that render the component.
 
 == Changelog ==
+
+= 1.1.0 =
+* Redesigned service cards: delivery badge, "Starting at" price, add-on tiles with delivery impact, estimate panel with price breakdown, and a call to action.
 
 = 1.0.0 =
 * Initial release.

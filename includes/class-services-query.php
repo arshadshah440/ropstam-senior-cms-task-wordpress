@@ -22,7 +22,7 @@ class Services_Query {
 	 * Get the most recently *updated* services.
 	 *
 	 * @param int $limit Number of services (1-12).
-	 * @return array<int, array{id:int,title:string,excerpt:string,url:string,price:float,days:int,thumbnail_id:int}>
+	 * @return array<int, array{id:int,title:string,excerpt:string,url:string,price:float,days:int,thumbnail_id:int,modified:int}>
 	 */
 	public function get_recently_updated( $limit = self::DEFAULT_LIMIT ) {
 		$limit = min( 12, max( 1, absint( $limit ) ) );
@@ -62,6 +62,7 @@ class Services_Query {
 				'price'        => Post_Type::sanitize_price( get_post_meta( $post->ID, Post_Type::META_BASE_PRICE, true ) ),
 				'days'         => absint( get_post_meta( $post->ID, Post_Type::META_DELIVERY_DAYS, true ) ),
 				'thumbnail_id' => (int) get_post_thumbnail_id( $post ),
+				'modified'     => (int) get_post_modified_time( 'U', true, $post ),
 			);
 		}
 
