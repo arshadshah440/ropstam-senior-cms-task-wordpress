@@ -47,6 +47,7 @@ final class Plugin {
 
 		// Data model.
 		add_action( 'init', array( $post_type, 'register' ) );
+		add_action( 'init', array( $post_type, 'maybe_flush_rewrite_rules' ), 99 );
 		add_action( 'add_meta_boxes_' . Post_Type::SLUG, array( $post_type, 'add_meta_box' ) );
 		add_action( 'save_post_' . Post_Type::SLUG, array( $post_type, 'save_meta_box' ), 10, 2 );
 		add_filter( 'manage_' . Post_Type::SLUG . '_posts_columns', array( $post_type, 'admin_columns' ) );
@@ -62,13 +63,15 @@ final class Plugin {
 	}
 
 	/**
-	 * Activation: register the CPT so its rewrite rules exist, then flush once.
+	 * Activation: mark the rewrite rules as stale. They are rebuilt on the
+	 * next normal request, once the CPT is registered on `init` (see
+	 * Post_Type::maybe_flush_rewrite_rules()), instead of here, where other
+	 * code may not have registered its rules yet.
 	 *
 	 * @return void
 	 */
 	public static function activate() {
-		( new Post_Type() )->register();
-		flush_rewrite_rules();
+		delete_option( Post_Type::REWRITE_OPTION );
 	}
 
 	/**
@@ -79,5 +82,6 @@ final class Plugin {
 	public static function deactivate() {
 		unregister_post_type( Post_Type::SLUG );
 		flush_rewrite_rules();
+		delete_option( Post_Type::REWRITE_OPTION );
 	}
 }

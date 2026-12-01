@@ -4,7 +4,7 @@ Tags: services, block, pricing, calculator
 Requires at least: 6.3
 Tested up to: 6.8
 Requires PHP: 7.4
-Stable tag: 1.1.1
+Stable tag: 1.1.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -18,6 +18,9 @@ Services post type plus a block/shortcode showing the 3 most recently updated se
 * Vanilla JS calculator; assets load only on pages that render the component.
 
 == Changelog ==
+
+= 1.1.2 =
+* Fix: service URLs (/services/...) could return 404 when the plugin was activated or updated by a hosting panel, WP-CLI or a Git deploy. Rewrite rules now rebuild themselves once per plugin version.
 
 = 1.1.1 =
 * Shortcode: new `align` attribute (`wide` or `full`) so the grid can use the full row like the block.
