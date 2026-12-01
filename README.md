@@ -8,18 +8,39 @@
 
 | | Link |
 | --- | --- |
-| Live demo (Hostinger) | `https://<demo-domain>/services-demo/` |
+| Live demo (Hostinger) | **https://ropstamtask.arshadwebstudio.com/** |
 | One-click sandbox (no hosting needed) | **[Open in WordPress Playground](https://playground.wordpress.net/?blueprint-url=https://raw.githubusercontent.com/arshadshah440/ropstam-senior-cms-task-wordpress/main/playground/blueprint.json)** |
 
 The Playground link boots a fresh WordPress in the browser, installs the plugin straight from this repository, seeds five services and lands on a page showing both the block and the shortcode.
 
 ![Front end](docs/screenshots/wordpress-frontend.png)
 
+## How the live demo is deployed
+
+The live site is a standard WordPress install on Hostinger. The plugin is deployed from Git, not uploaded by hand:
+
+| Branch | Contents | Deployed to |
+| --- | --- | --- |
+| `main` | Source, docs, CI | Not deployed |
+| `deploy` | `rsa-service-addons/` only, without dev tooling (release branch) | `wp-content/plugins/rsa-service-addons` |
+| `deploy-demo` | `demo/rsa-demo-content/` only | `wp-content/plugins/rsa-demo-content` |
+
+`demo/rsa-demo-content` is a small demo-only plugin, not part of the deliverable. On activation it creates five sample services and a "Services Demo" page containing the block and the shortcode, and sets that page as the homepage. Running it more than once does not create duplicates.
+
+To ship a new release, rebuild the release branch from `main` and pull it on the server:
+
+```bash
+git subtree split --prefix=rsa-service-addons -b deploy-next
+git checkout deploy-next && git rm -q composer.json phpcs.xml.dist && git commit -m "release: strip development tooling"
+git push --force origin deploy-next:deploy
+```
+
 ## Repository layout
 
 ```
 .
 ├── .github/workflows/ci.yml          # PHP 7.4 + 8.3 lint, WPCS, JS syntax
+├── demo/rsa-demo-content/           # Demo-only seeder plugin (live site)
 ├── playground/blueprint.json         # Zero-setup demo (WordPress Playground)
 ├── docs/screenshots/
 └── rsa-service-addons/               # The plugin (copy this folder to wp-content/plugins)
