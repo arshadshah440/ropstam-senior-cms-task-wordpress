@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       Service Add-ons Calculator
  * Description:       Registers a "Services" post type and a dynamic block / shortcode that lists the three most recently updated services with a live add-on price calculator.
- * Version:           1.1.1
+ * Version:           1.1.2
  * Requires at least: 6.3
  * Requires PHP:      7.4
  * Author:            Arshad Shah
@@ -16,7 +16,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'RSA_SA_VERSION', '1.1.1' );
+define( 'RSA_SA_VERSION', '1.1.2' );
 define( 'RSA_SA_FILE', __FILE__ );
 define( 'RSA_SA_DIR', plugin_dir_path( __FILE__ ) );
 define( 'RSA_SA_URL', plugin_dir_url( __FILE__ ) );
