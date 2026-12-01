@@ -96,5 +96,9 @@ function rsa_demo_content_seed() {
 	if ( ! get_option( 'permalink_structure' ) ) {
 		update_option( 'permalink_structure', '/%postname%/' );
 	}
-	flush_rewrite_rules();
+
+	// Do not flush here: during activation the Services CPT may not be
+	// registered in this request. Marking the rules stale makes the main
+	// plugin rebuild them on the next request, after `init`.
+	delete_option( 'rsa_sa_rewrite_version' );
 }
