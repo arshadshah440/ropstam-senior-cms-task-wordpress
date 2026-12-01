@@ -19,13 +19,18 @@
 
 	<rule ref="WordPress.WP.I18n">
 		<properties>
-			<property name="text_domain" type="array" value="rsa-service-addons"/>
+			<property name="text_domain" type="array">
+				<element value="rsa-service-addons"/>
+			</property>
 		</properties>
 	</rule>
 
 	<rule ref="WordPress.NamingConventions.PrefixAllGlobals">
 		<properties>
-			<property name="prefixes" type="array" value="rsa_sa,RSA_SA,rsa,RSA\ServiceAddons"/>
+			<property name="prefixes" type="array">
+				<element value="rsa_sa"/>
+				<element value="RSA\ServiceAddons"/>
+			</property>
 		</properties>
 	</rule>
 </ruleset>
