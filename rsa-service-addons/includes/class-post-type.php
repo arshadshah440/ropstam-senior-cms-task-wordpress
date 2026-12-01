@@ -23,6 +23,12 @@ class Post_Type {
 	/** Meta key: delivery time in whole days (int). */
 	const META_DELIVERY_DAYS = 'delivery_time_days';
 
+	/**
+	 * Option storing the plugin version our rewrite rules were last built for.
+	 * Deleting it forces a one-time rebuild on the next request.
+	 */
+	const REWRITE_OPTION = 'rsa_sa_rewrite_version';
+
 	/** Nonce action / field name for the meta box. */
 	const NONCE_ACTION = 'rsa_sa_save_service_meta';
 	const NONCE_FIELD  = '_rsa_sa_nonce';
@@ -87,6 +93,27 @@ class Post_Type {
 		// Hide our keys from the generic "Custom Fields" box so they can only
 		// be edited through the typed meta box below (or REST).
 		add_filter( 'is_protected_meta', array( $this, 'protect_meta' ), 10, 2 );
+	}
+
+	/**
+	 * Rebuild rewrite rules once when they were built for another version.
+	 * Hooked to `init` at a late priority, after the CPT is registered.
+	 *
+	 * Activation-time flushing alone is fragile: hosting panels, WP-CLI and
+	 * Git deployments can activate or update the plugin in a request where
+	 * the CPT is not registered (or never run the activation hook at all),
+	 * which leaves /services/ URLs returning 404. Checking a stored version
+	 * costs one autoloaded option read and makes the rules self-healing.
+	 *
+	 * @return void
+	 */
+	public function maybe_flush_rewrite_rules() {
+		if ( RSA_SA_VERSION === get_option( self::REWRITE_OPTION ) ) {
+			return;
+		}
+
+		flush_rewrite_rules( false ); // Soft flush: no .htaccess write needed.
+		update_option( self::REWRITE_OPTION, RSA_SA_VERSION, true );
 	}
 
 	/**
