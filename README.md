@@ -78,8 +78,16 @@ git push --force origin deploy-next:deploy
 4. Insert the **Services Add-on Calculator** block, or use the shortcode:
 
 ```
-[rsa_services heading="Our Latest Services" count="3" show_delivery="yes"]
+[rsa_services heading="Our Latest Services" count="3" show_delivery="yes" align="wide"]
 ```
+
+| Attribute | Default | Notes |
+| --- | --- | --- |
+| `heading` | Our Latest Services | Empty string hides the heading |
+| `count` | 3 | 1 to 12 |
+| `show_delivery` | yes | `yes` / `no` |
+| `align` | (none) | `wide` or `full`: in block themes, lets the grid use the full row (3 cards across) instead of the narrow content column |
+| `class` | (none) | Extra CSS classes |
 
 ### How each requirement is met
 
