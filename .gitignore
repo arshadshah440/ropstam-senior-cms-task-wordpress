@@ -1,0 +1,17 @@
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# Dependencies
+/node_modules/
+/vendor/
+
+# Shopify CLI
+.shopify/
+shopify.theme.toml
+
+# Local env
+.env
+*.log
