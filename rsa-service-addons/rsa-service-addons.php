@@ -29,6 +29,10 @@ require_once RSA_SA_DIR . 'includes/class-block.php';
 require_once RSA_SA_DIR . 'includes/class-shortcode.php';
 require_once RSA_SA_DIR . 'includes/class-plugin.php';
 
+if ( defined( 'WP_CLI' ) && WP_CLI ) {
+	require_once RSA_SA_DIR . 'includes/class-cli.php';
+}
+
 register_activation_hook( __FILE__, array( 'RSA\\ServiceAddons\\Plugin', 'activate' ) );
 register_deactivation_hook( __FILE__, array( 'RSA\\ServiceAddons\\Plugin', 'deactivate' ) );
 
