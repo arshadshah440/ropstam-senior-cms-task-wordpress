@@ -1,0 +1,64 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/block.json",
+  "apiVersion": 3,
+  "name": "rsa/services-calculator",
+  "version": "1.0.0",
+  "title": "Services Add-on Calculator",
+  "category": "widgets",
+  "icon": "calculator",
+  "description": "Lists the most recently updated services with a live add-on price calculator.",
+  "keywords": [ "services", "pricing", "calculator", "add-ons" ],
+  "textdomain": "rsa-service-addons",
+  "attributes": {
+    "heading": {
+      "type": "string",
+      "default": "Our Latest Services"
+    },
+    "count": {
+      "type": "integer",
+      "default": 3,
+      "minimum": 1,
+      "maximum": 12
+    },
+    "showDelivery": {
+      "type": "boolean",
+      "default": true
+    },
+    "addons": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string" },
+          "label": { "type": "string" },
+          "price": { "type": "number" },
+          "days": { "type": "integer" }
+        }
+      }
+    }
+  },
+  "supports": {
+    "html": false,
+    "align": [ "wide", "full" ],
+    "anchor": true,
+    "spacing": {
+      "margin": true,
+      "padding": true
+    },
+    "color": {
+      "background": true,
+      "text": true,
+      "link": true
+    },
+    "typography": {
+      "fontSize": true
+    }
+  },
+  "example": {
+    "attributes": {
+      "heading": "Our Latest Services"
+    }
+  },
+  "editorScript": "rsa-sa-services-editor",
+  "style": "rsa-sa-services"
+}
