@@ -10,7 +10,7 @@
  *     @type string $heading       Section heading (may be empty).
  *     @type bool   $show_delivery Whether to show the delivery estimate.
  *     @type array  $addons        Add-ons: id, label, price, cents, days.
- *     @type array  $services      Services: id, title, excerpt, url, price, days, thumbnail_id.
+ *     @type array  $services      Services: id, title, excerpt, url, price, days, thumbnail_id, modified.
  *     @type string $uid           Unique ID for this instance.
  *     @type string $currency      ISO 4217 code.
  *     @type string $locale        BCP 47 locale.
@@ -26,14 +26,17 @@ defined( 'ABSPATH' ) || exit;
 
 $rsa_heading_id = $args['uid'] . '-heading';
 ?>
-<section <?php echo $args['wrapper_attrs']; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped by get_block_wrapper_attributes() / Shortcode::wrapper_attrs(). ?>
+<section <?php echo $args['wrapper_attrs']; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped by get_block_wrapper_attributes() / Shortcode::render(). ?>
 	<?php echo $args['heading'] ? 'aria-labelledby="' . esc_attr( $rsa_heading_id ) . '"' : 'aria-label="' . esc_attr__( 'Services', 'rsa-service-addons' ) . '"'; ?>
 	data-rsa-services
 	data-currency="<?php echo esc_attr( $args['currency'] ); ?>"
 	data-locale="<?php echo esc_attr( $args['locale'] ); ?>">
 
 	<?php if ( $args['heading'] ) : ?>
-		<h2 id="<?php echo esc_attr( $rsa_heading_id ); ?>" class="rsa-services__heading"><?php echo esc_html( $args['heading'] ); ?></h2>
+		<header class="rsa-services__header">
+			<h2 id="<?php echo esc_attr( $rsa_heading_id ); ?>" class="rsa-services__heading"><?php echo esc_html( $args['heading'] ); ?></h2>
+			<p class="rsa-services__subheading"><?php esc_html_e( 'Pick a service, add what you need, and see your estimate instantly.', 'rsa-service-addons' ); ?></p>
+		</header>
 	<?php endif; ?>
 
 	<?php if ( empty( $args['services'] ) ) : ?>
@@ -45,9 +48,11 @@ $rsa_heading_id = $args['uid'] . '-heading';
 				$rsa_card_id    = $args['uid'] . '-' . $rsa_service['id'];
 				$rsa_has_price  = $rsa_service['price'] > 0;
 				$rsa_base_cents = (int) round( $rsa_service['price'] * 100 );
+				$rsa_base_price = Renderer::format_price( $rsa_service['price'] );
+				$rsa_show_days  = $args['show_delivery'] && $rsa_service['days'];
 				?>
 				<li class="rsa-service">
-					<article class="rsa-service__card" aria-labelledby="<?php echo esc_attr( $rsa_card_id ); ?>-title"
+					<article class="rsa-service__card<?php echo $rsa_has_price ? '' : ' rsa-service__card--quote'; ?>" aria-labelledby="<?php echo esc_attr( $rsa_card_id ); ?>-title"
 						<?php if ( $rsa_has_price ) : ?>
 							data-rsa-calculator
 							data-base-cents="<?php echo esc_attr( $rsa_base_cents ); ?>"
@@ -65,6 +70,7 @@ $rsa_heading_id = $args['uid'] . '-heading';
 										'class'   => 'rsa-service__image',
 										'loading' => 'lazy',
 										'sizes'   => '(min-width: 782px) 33vw, 100vw',
+										'alt'     => '',
 									)
 								);
 								?>
@@ -72,6 +78,26 @@ $rsa_heading_id = $args['uid'] . '-heading';
 						<?php endif; ?>
 
 						<div class="rsa-service__body">
+							<div class="rsa-service__top">
+								<?php if ( $rsa_show_days ) : ?>
+									<span class="rsa-service__badge">
+										<svg class="rsa-service__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 7v5l3 2" /><circle cx="12" cy="12" r="9" /></svg>
+										<?php
+										/* translators: %d: number of days. */
+										echo esc_html( sprintf( _n( '%d-day delivery', '%d-day delivery', $rsa_service['days'], 'rsa-service-addons' ), $rsa_service['days'] ) );
+										?>
+									</span>
+								<?php endif; ?>
+								<?php if ( ! empty( $rsa_service['modified'] ) ) : ?>
+									<span class="rsa-service__updated">
+										<?php
+										/* translators: %s: human readable time difference, e.g. "2 hours". */
+										echo esc_html( sprintf( __( 'Updated %s ago', 'rsa-service-addons' ), human_time_diff( $rsa_service['modified'] ) ) );
+										?>
+									</span>
+								<?php endif; ?>
+							</div>
+
 							<h3 id="<?php echo esc_attr( $rsa_card_id ); ?>-title" class="rsa-service__title">
 								<a href="<?php echo esc_url( $rsa_service['url'] ); ?>"><?php echo esc_html( $rsa_service['title'] ); ?></a>
 							</h3>
@@ -80,51 +106,52 @@ $rsa_heading_id = $args['uid'] . '-heading';
 								<p class="rsa-service__excerpt"><?php echo esc_html( $rsa_service['excerpt'] ); ?></p>
 							<?php endif; ?>
 
-							<dl class="rsa-service__meta">
-								<div>
-									<dt><?php esc_html_e( 'Base price', 'rsa-service-addons' ); ?></dt>
-									<dd>
-										<?php
-										echo $rsa_has_price
-											? esc_html( Renderer::format_price( $rsa_service['price'] ) )
-											: esc_html__( 'Price on request', 'rsa-service-addons' );
-										?>
-									</dd>
-								</div>
-								<?php if ( $args['show_delivery'] && $rsa_service['days'] ) : ?>
-									<div>
-										<dt><?php esc_html_e( 'Delivery', 'rsa-service-addons' ); ?></dt>
-										<dd>
-											<?php
-											/* translators: %d: number of days. */
-											echo esc_html( sprintf( _n( '%d day', '%d days', $rsa_service['days'], 'rsa-service-addons' ), $rsa_service['days'] ) );
-											?>
-										</dd>
-									</div>
+							<p class="rsa-service__price">
+								<?php if ( $rsa_has_price ) : ?>
+									<span class="rsa-service__price-label"><?php esc_html_e( 'Starting at', 'rsa-service-addons' ); ?></span>
+									<span class="rsa-service__price-value"><?php echo esc_html( $rsa_base_price ); ?></span>
+								<?php else : ?>
+									<span class="rsa-service__price-value rsa-service__price-value--quote"><?php esc_html_e( 'Price on request', 'rsa-service-addons' ); ?></span>
 								<?php endif; ?>
-							</dl>
+							</p>
 
 							<?php if ( $rsa_has_price && ! empty( $args['addons'] ) ) : ?>
 								<fieldset class="rsa-service__addons">
-									<legend class="rsa-service__legend"><?php esc_html_e( 'Optional add-ons', 'rsa-service-addons' ); ?></legend>
+									<legend class="rsa-service__legend"><?php esc_html_e( 'Customise with add-ons', 'rsa-service-addons' ); ?></legend>
 
-									<?php
-									foreach ( $args['addons'] as $rsa_addon ) :
-										$rsa_input_id = $rsa_card_id . '-' . $rsa_addon['id'];
-										?>
-										<div class="rsa-addon">
-											<input
-												type="checkbox"
-												role="switch"
-												class="rsa-addon__input"
-												id="<?php echo esc_attr( $rsa_input_id ); ?>"
-												name="<?php echo esc_attr( $rsa_card_id ); ?>-addons[]"
-												value="<?php echo esc_attr( $rsa_addon['id'] ); ?>"
-												data-cents="<?php echo esc_attr( $rsa_addon['cents'] ); ?>"
-												data-days="<?php echo esc_attr( $rsa_addon['days'] ); ?>"
-											/>
-											<label class="rsa-addon__label" for="<?php echo esc_attr( $rsa_input_id ); ?>">
-												<span class="rsa-addon__name"><?php echo esc_html( $rsa_addon['label'] ); ?></span>
+									<div class="rsa-service__addon-list">
+										<?php
+										foreach ( $args['addons'] as $rsa_addon ) :
+											$rsa_input_id = $rsa_card_id . '-' . $rsa_addon['id'];
+											$rsa_days     = (int) $rsa_addon['days'];
+											?>
+											<label class="rsa-addon" for="<?php echo esc_attr( $rsa_input_id ); ?>">
+												<input
+													type="checkbox"
+													role="switch"
+													class="rsa-addon__input"
+													id="<?php echo esc_attr( $rsa_input_id ); ?>"
+													name="<?php echo esc_attr( $rsa_card_id ); ?>-addons[]"
+													value="<?php echo esc_attr( $rsa_addon['id'] ); ?>"
+													data-cents="<?php echo esc_attr( $rsa_addon['cents'] ); ?>"
+													data-days="<?php echo esc_attr( $rsa_days ); ?>"
+												/>
+												<span class="rsa-addon__text">
+													<span class="rsa-addon__name"><?php echo esc_html( $rsa_addon['label'] ); ?></span>
+													<?php if ( $args['show_delivery'] && $rsa_days ) : ?>
+														<span class="rsa-addon__effect">
+															<?php
+															echo esc_html(
+																$rsa_days < 0
+																	/* translators: %d: number of days. */
+																	? sprintf( _n( '%d day faster', '%d days faster', abs( $rsa_days ), 'rsa-service-addons' ), abs( $rsa_days ) )
+																	/* translators: %d: number of days. */
+																	: sprintf( _n( 'Adds %d day', 'Adds %d days', $rsa_days, 'rsa-service-addons' ), $rsa_days )
+															);
+															?>
+														</span>
+													<?php endif; ?>
+												</span>
 												<span class="rsa-addon__price">
 													<?php
 													/* translators: %s: formatted add-on price, e.g. $50.00 */
@@ -132,22 +159,47 @@ $rsa_heading_id = $args['uid'] . '-heading';
 													?>
 												</span>
 											</label>
-										</div>
-									<?php endforeach; ?>
+										<?php endforeach; ?>
+									</div>
 								</fieldset>
 
-								<p class="rsa-service__estimate" aria-live="polite" aria-atomic="true">
-									<span class="rsa-service__estimate-label"><?php esc_html_e( 'Estimated total:', 'rsa-service-addons' ); ?></span>
-									<strong class="rsa-service__total" data-rsa-total><?php echo esc_html( Renderer::format_price( $rsa_service['price'] ) ); ?></strong>
-									<?php if ( $args['show_delivery'] && $rsa_service['days'] ) : ?>
-										<span class="rsa-service__eta" data-rsa-days>
+								<div class="rsa-service__estimate">
+									<div class="rsa-service__estimate-row" aria-live="polite" aria-atomic="true">
+										<span class="rsa-service__estimate-label"><?php esc_html_e( 'Estimated total', 'rsa-service-addons' ); ?></span>
+										<strong class="rsa-service__total" data-rsa-total><?php echo esc_html( $rsa_base_price ); ?></strong>
+										<span class="rsa-service__breakdown" data-rsa-breakdown><?php esc_html_e( 'Base price, no add-ons selected', 'rsa-service-addons' ); ?></span>
+										<?php if ( $rsa_show_days ) : ?>
+											<span class="rsa-service__eta" data-rsa-days>
+												<?php
+												/* translators: %d: number of days. */
+												echo esc_html( sprintf( _n( 'Delivered in %d day', 'Delivered in %d days', $rsa_service['days'], 'rsa-service-addons' ), $rsa_service['days'] ) );
+												?>
+											</span>
+										<?php endif; ?>
+									</div>
+									<a class="rsa-service__cta" href="<?php echo esc_url( $rsa_service['url'] ); ?>">
+										<?php esc_html_e( 'View details', 'rsa-service-addons' ); ?>
+										<span class="rsa-service__sr-only">
 											<?php
-											/* translators: %d: number of days. */
-											echo esc_html( sprintf( _n( 'Delivered in %d day', 'Delivered in %d days', $rsa_service['days'], 'rsa-service-addons' ), $rsa_service['days'] ) );
+											/* translators: %s: service title. */
+											echo esc_html( sprintf( __( 'for %s', 'rsa-service-addons' ), $rsa_service['title'] ) );
 											?>
 										</span>
-									<?php endif; ?>
-								</p>
+									</a>
+								</div>
+							<?php else : ?>
+								<div class="rsa-service__estimate rsa-service__estimate--quote">
+									<p class="rsa-service__quote-note"><?php esc_html_e( 'Every project in this service is scoped individually.', 'rsa-service-addons' ); ?></p>
+									<a class="rsa-service__cta" href="<?php echo esc_url( $rsa_service['url'] ); ?>">
+										<?php esc_html_e( 'Request a quote', 'rsa-service-addons' ); ?>
+										<span class="rsa-service__sr-only">
+											<?php
+											/* translators: %s: service title. */
+											echo esc_html( sprintf( __( 'for %s', 'rsa-service-addons' ), $rsa_service['title'] ) );
+											?>
+										</span>
+									</a>
+								</div>
 							<?php endif; ?>
 						</div>
 					</article>
