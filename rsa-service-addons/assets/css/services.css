@@ -1,24 +1,71 @@
 /**
  * Services add-on calculator.
- * Uses theme.json presets where available, with safe fallbacks, so the block
- * inherits the active theme's look instead of fighting it.
+ *
+ * Neutrals are derived from the theme's text colour (currentColor) so the
+ * component looks native on light and dark themes. Brand colour comes from
+ * --rsa-accent: override it in your theme, e.g.
+ *     .rsa-services { --rsa-accent: #0f766e; }
  */
 
 .rsa-services {
-	--rsa-gap: var(--wp--preset--spacing--40, 1.5rem);
-	--rsa-radius: 12px;
-	--rsa-border: color-mix(in srgb, currentColor 15%, transparent);
-	--rsa-muted: color-mix(in srgb, currentColor 70%, transparent);
-	--rsa-accent: var(--wp--preset--color--primary, #2f5bea);
+	--rsa-accent: var(--wp--custom--rsa-accent, #3b5bdb);
+	--rsa-accent-contrast: #fff;
+	--rsa-success: #2b8a3e;
 	--rsa-card-bg: var(--wp--preset--color--base, #fff);
-	--rsa-switch-off: #8a8f98;
+	--rsa-gap: clamp(1rem, 2.5vw, 1.75rem);
+	--rsa-radius: 18px;
+	--rsa-radius-sm: 12px;
+	--rsa-border: color-mix(in srgb, currentColor 12%, transparent);
+	--rsa-border-strong: color-mix(in srgb, currentColor 22%, transparent);
+	--rsa-muted: color-mix(in srgb, currentColor 66%, transparent);
+	--rsa-subtle-bg: color-mix(in srgb, currentColor 3.5%, transparent);
+	--rsa-accent-soft: color-mix(in srgb, var(--rsa-accent) 10%, transparent);
+	--rsa-shadow: 0 1px 2px rgb(16 24 40 / 0.05), 0 4px 16px -4px rgb(16 24 40 / 0.08);
+	--rsa-shadow-hover: 0 2px 4px rgb(16 24 40 / 0.06), 0 16px 32px -8px rgb(16 24 40 / 0.16);
 
 	container-type: inline-size;
 }
 
-.rsa-services__heading {
-	margin-block: 0 var(--rsa-gap);
+.rsa-services *,
+.rsa-services *::before,
+.rsa-services *::after {
+	box-sizing: border-box;
 }
+
+.rsa-service__sr-only {
+	border: 0;
+	clip: rect(0 0 0 0);
+	height: 1px;
+	margin: -1px;
+	overflow: hidden;
+	padding: 0;
+	position: absolute;
+	white-space: nowrap;
+	width: 1px;
+}
+
+/* ------------------------------------------------------------------ */
+/* Section header                                                      */
+/* ------------------------------------------------------------------ */
+
+.rsa-services__header {
+	margin-bottom: var(--rsa-gap);
+}
+
+.rsa-services__heading {
+	letter-spacing: -0.01em;
+	margin: 0 0 0.35rem;
+}
+
+.rsa-services__subheading {
+	color: var(--rsa-muted);
+	font-size: 1.0625em;
+	margin: 0;
+}
+
+/* ------------------------------------------------------------------ */
+/* Grid                                                                */
+/* ------------------------------------------------------------------ */
 
 .rsa-services__list {
 	display: grid;
@@ -29,13 +76,13 @@
 	padding: 0;
 }
 
-@container (min-width: 620px) {
+@container (min-width: 640px) {
 	.rsa-services__list {
 		grid-template-columns: repeat(2, minmax(0, 1fr));
 	}
 }
 
-@container (min-width: 940px) {
+@container (min-width: 960px) {
 	.rsa-services__list {
 		grid-template-columns: repeat(3, minmax(0, 1fr));
 	}
@@ -43,16 +90,45 @@
 
 .rsa-service {
 	display: flex;
+	margin: 0;
 }
+
+/* ------------------------------------------------------------------ */
+/* Card                                                                */
+/* ------------------------------------------------------------------ */
 
 .rsa-service__card {
 	background: var(--rsa-card-bg);
+	container-type: inline-size;
 	border: 1px solid var(--rsa-border);
 	border-radius: var(--rsa-radius);
+	box-shadow: var(--rsa-shadow);
 	display: flex;
 	flex-direction: column;
 	overflow: hidden;
+	position: relative;
+	transition: box-shadow 0.25s ease, transform 0.25s ease, border-color 0.25s ease;
 	width: 100%;
+}
+
+/* Thin brand strip along the top edge. */
+.rsa-service__card::before {
+	background: linear-gradient(90deg, var(--rsa-accent), color-mix(in srgb, var(--rsa-accent) 45%, #a5d8ff));
+	content: "";
+	height: 4px;
+	inset: 0 0 auto;
+	position: absolute;
+}
+
+.rsa-service__card--quote::before {
+	background: var(--rsa-border-strong);
+}
+
+.rsa-service__card:hover,
+.rsa-service__card:focus-within {
+	border-color: var(--rsa-border-strong);
+	box-shadow: var(--rsa-shadow-hover);
+	transform: translateY(-3px);
 }
 
 .rsa-service__media {
@@ -71,13 +147,51 @@
 	display: flex;
 	flex: 1;
 	flex-direction: column;
-	gap: 0.75rem;
-	padding: 1.25rem;
+	gap: 0.875rem;
+	padding: 1.5rem 1.375rem 1.375rem;
+}
+
+.rsa-service__top {
+	align-items: center;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5rem;
+	justify-content: space-between;
+}
+
+.rsa-service__badge {
+	align-items: center;
+	background: var(--rsa-accent-soft);
+	border-radius: 999px;
+	color: var(--rsa-accent);
+	display: inline-flex;
+	font-size: 0.8125em;
+	font-weight: 600;
+	gap: 0.35rem;
+	line-height: 1;
+	padding: 0.4rem 0.7rem 0.4rem 0.55rem;
+}
+
+.rsa-service__icon {
+	fill: none;
+	height: 1em;
+	stroke: currentColor;
+	stroke-linecap: round;
+	stroke-linejoin: round;
+	stroke-width: 2.2;
+	width: 1em;
+}
+
+.rsa-service__updated {
+	color: var(--rsa-muted);
+	font-size: 0.8125em;
 }
 
 .rsa-service__title {
-	font-size: 1.25em;
-	line-height: 1.3;
+	font-size: 1.3em;
+	font-weight: 650;
+	letter-spacing: -0.01em;
+	line-height: 1.25;
 	margin: 0;
 }
 
@@ -88,79 +202,156 @@
 
 .rsa-service__title a:hover,
 .rsa-service__title a:focus-visible {
+	color: var(--rsa-accent);
 	text-decoration: underline;
+	text-underline-offset: 0.18em;
 }
 
 .rsa-service__excerpt {
 	color: var(--rsa-muted);
+	font-size: 0.9375em;
+	line-height: 1.55;
 	margin: 0;
 }
 
-.rsa-service__meta {
+.rsa-service__price {
+	align-items: baseline;
 	display: flex;
 	flex-wrap: wrap;
-	gap: 0.5rem 1.5rem;
+	gap: 0.5rem;
 	margin: 0;
 }
 
-.rsa-service__meta dt {
+.rsa-service__price-label {
+	color: var(--rsa-muted);
+	font-size: 0.75em;
+	font-weight: 600;
+	letter-spacing: 0.06em;
+	text-transform: uppercase;
+}
+
+.rsa-service__price-value {
+	font-size: 1.75em;
+	font-variant-numeric: tabular-nums;
+	font-weight: 700;
+	letter-spacing: -0.02em;
+	line-height: 1.1;
+}
+
+.rsa-service__price-value--quote {
+	font-size: 1.25em;
+}
+
+/* ------------------------------------------------------------------ */
+/* Add-ons                                                             */
+/* ------------------------------------------------------------------ */
+
+.rsa-service__addons {
+	border: 0;
+	margin: 0;
+	min-width: 0;
+	padding: 0;
+}
+
+.rsa-service__legend {
+	color: var(--rsa-muted);
+	font-size: 0.75em;
+	font-weight: 600;
+	letter-spacing: 0.06em;
+	margin-bottom: 0.6rem;
+	padding: 0;
+	text-transform: uppercase;
+}
+
+.rsa-service__addon-list {
+	display: grid;
+	gap: 0.5rem;
+}
+
+/* The whole tile is the label, so the full area toggles the switch. */
+.rsa-addon {
+	align-items: center;
+	background: var(--rsa-subtle-bg);
+	border: 1px solid var(--rsa-border);
+	border-radius: var(--rsa-radius-sm);
+	cursor: pointer;
+	display: grid;
+	gap: 0.75rem;
+	grid-template-columns: auto 1fr auto;
+	min-height: 52px;
+	padding: 0.625rem 0.875rem;
+	transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.rsa-addon:hover {
+	border-color: var(--rsa-border-strong);
+}
+
+.rsa-addon:has(.rsa-addon__input:checked) {
+	background: var(--rsa-accent-soft);
+	border-color: color-mix(in srgb, var(--rsa-accent) 55%, transparent);
+}
+
+.rsa-addon:has(.rsa-addon__input:focus-visible) {
+	outline: 2px solid var(--rsa-accent);
+	outline-offset: 2px;
+}
+
+.rsa-addon__text {
+	display: grid;
+	gap: 0.1rem;
+	min-width: 0;
+	text-align: start;
+}
+
+.rsa-addon__name {
+	font-size: 0.9375em;
+	font-weight: 600;
+	line-height: 1.3;
+}
+
+.rsa-addon__effect {
 	color: var(--rsa-muted);
 	font-size: 0.8125em;
 }
 
-.rsa-service__meta dd {
+.rsa-addon__price {
+	font-size: 0.875em;
+	font-variant-numeric: tabular-nums;
 	font-weight: 600;
-	margin: 0;
+	white-space: nowrap;
 }
 
-/* Add-ons */
-.rsa-service__addons {
-	border: 0;
-	border-top: 1px solid var(--rsa-border);
-	margin: 0;
-	min-width: 0;
-	padding: 0.75rem 0 0;
+.rsa-addon:has(.rsa-addon__input:checked) .rsa-addon__price {
+	color: var(--rsa-accent);
 }
 
-.rsa-service__legend {
-	font-weight: 600;
-	margin-bottom: 0.5rem;
-	padding: 0;
-}
-
-.rsa-addon {
-	align-items: center;
-	display: flex;
-	gap: 0.75rem;
-	padding-block: 0.375rem;
-}
-
-/* Native checkbox restyled as a switch: keeps keyboard support (Space) and
-   the checked state exposed to assistive tech via role="switch". */
+/* Native checkbox restyled as a switch: keeps Space-to-toggle and exposes
+   its state to assistive tech through role="switch". */
 .rsa-addon__input {
 	appearance: none;
-	background: var(--rsa-switch-off);
+	background: color-mix(in srgb, currentColor 32%, transparent);
 	border-radius: 999px;
 	cursor: pointer;
 	flex: 0 0 auto;
-	height: 1.5rem;
+	height: 1.375rem;
 	margin: 0;
 	position: relative;
-	transition: background-color 0.15s ease;
-	width: 2.625rem;
+	transition: background-color 0.2s ease;
+	width: 2.375rem;
 }
 
 .rsa-addon__input::after {
 	background: #fff;
 	border-radius: 50%;
-	box-shadow: 0 1px 2px rgb(0 0 0 / 0.3);
+	box-shadow: 0 1px 3px rgb(0 0 0 / 0.25);
 	content: "";
-	height: 1.125rem;
+	height: 1rem;
 	inset-block-start: 0.1875rem;
 	inset-inline-start: 0.1875rem;
 	position: absolute;
-	transition: transform 0.15s ease;
-	width: 1.125rem;
+	transition: transform 0.2s cubic-bezier(0.3, 0.7, 0.4, 1.2);
+	width: 1rem;
 }
 
 .rsa-addon__input:checked {
@@ -168,58 +359,198 @@
 }
 
 .rsa-addon__input:checked::after {
-	transform: translateX(1.125rem);
+	transform: translateX(1rem);
 }
 
 [dir="rtl"] .rsa-addon__input:checked::after {
-	transform: translateX(-1.125rem);
+	transform: translateX(-1rem);
 }
 
 .rsa-addon__input:focus-visible {
-	outline: 2px solid var(--rsa-accent);
-	outline-offset: 2px;
+	outline: none; /* The whole tile shows the focus ring instead. */
 }
 
-.rsa-addon__label {
-	cursor: pointer;
-	display: flex;
-	flex: 1;
-	gap: 0.5rem;
-	justify-content: space-between;
+/* Narrow cards (e.g. a shortcode inside a content column): the price moves
+   under the add-on name instead of competing with it for width. */
+@container (max-width: 340px) {
+	.rsa-service__body {
+		padding-inline: 1.125rem;
+	}
+
+	.rsa-addon {
+		grid-template-columns: auto 1fr;
+		row-gap: 0.15rem;
+	}
+
+	.rsa-addon__input {
+		grid-row: span 2;
+	}
+
+	.rsa-addon__price {
+		grid-column: 2;
+	}
+
+	.rsa-service__cta {
+		font-size: 0.875em;
+	}
 }
 
-.rsa-addon__price {
-	color: var(--rsa-muted);
-	font-variant-numeric: tabular-nums;
-	white-space: nowrap;
-}
+/* ------------------------------------------------------------------ */
+/* Estimate panel                                                      */
+/* ------------------------------------------------------------------ */
 
-/* Live estimate */
 .rsa-service__estimate {
-	align-items: baseline;
-	border-top: 1px solid var(--rsa-border);
-	display: flex;
-	flex-wrap: wrap;
-	gap: 0.25rem 0.5rem;
-	margin: auto 0 0;
-	padding-top: 0.75rem;
+	background: var(--rsa-subtle-bg);
+	border: 1px solid var(--rsa-border);
+	border-radius: var(--rsa-radius-sm);
+	display: grid;
+	gap: 0.875rem;
+	margin-top: auto;
+	padding: 1rem;
+}
+
+.rsa-service__estimate-row {
+	display: grid;
+	gap: 0.15rem;
+}
+
+.rsa-service__estimate-label {
+	color: var(--rsa-muted);
+	font-size: 0.75em;
+	font-weight: 600;
+	letter-spacing: 0.06em;
+	text-transform: uppercase;
 }
 
 .rsa-service__total {
-	font-size: 1.375em;
+	border-radius: 6px;
+	font-size: 2em;
+	font-variant-numeric: tabular-nums;
+	font-weight: 750;
+	justify-self: start;
+	letter-spacing: -0.02em;
+	line-height: 1.15;
+	margin-inline: -0.25rem;
+	padding-inline: 0.25rem;
+}
+
+.rsa-service__total.is-updated {
+	animation: rsa-flash 0.6s ease-out;
+}
+
+.rsa-service__breakdown {
+	color: var(--rsa-muted);
+	font-size: 0.8125em;
 	font-variant-numeric: tabular-nums;
 }
 
 .rsa-service__eta {
-	color: var(--rsa-muted);
-	flex-basis: 100%;
+	align-items: center;
+	display: inline-flex;
 	font-size: 0.875em;
+	font-weight: 600;
+	gap: 0.35rem;
+	margin-top: 0.35rem;
+}
+
+.rsa-service__eta::before {
+	background: var(--rsa-success);
+	border-radius: 50%;
+	content: "";
+	height: 0.5rem;
+	width: 0.5rem;
+}
+
+.rsa-service__quote-note {
+	color: var(--rsa-muted);
+	font-size: 0.875em;
+	margin: 0;
+}
+
+.rsa-service__cta {
+	align-items: center;
+	background: var(--rsa-accent);
+	border-radius: 10px;
+	color: var(--rsa-accent-contrast);
+	display: flex;
+	font-size: 0.9375em;
+	font-weight: 600;
+	gap: 0.4rem;
+	justify-content: center;
+	min-height: 46px;
+	padding: 0.625rem 1rem;
+	text-decoration: none;
+	transition: background-color 0.2s ease;
+}
+
+.rsa-service__cta::after {
+	content: "\2192";
+	transition: transform 0.2s ease;
+}
+
+.rsa-service__cta:hover,
+.rsa-service__cta:focus-visible {
+	background: color-mix(in srgb, var(--rsa-accent) 86%, #000);
+	color: var(--rsa-accent-contrast);
+}
+
+.rsa-service__cta:hover::after {
+	transform: translateX(3px);
+}
+
+.rsa-service__cta:focus-visible {
+	outline: 2px solid var(--rsa-accent);
+	outline-offset: 3px;
+}
+
+.rsa-service__estimate--quote .rsa-service__cta {
+	background: transparent;
+	border: 1.5px solid var(--rsa-accent);
+	color: var(--rsa-accent);
+}
+
+.rsa-service__estimate--quote .rsa-service__cta:hover,
+.rsa-service__estimate--quote .rsa-service__cta:focus-visible {
+	background: var(--rsa-accent-soft);
+	color: var(--rsa-accent);
 }
 
 .rsa-services__empty {
-	border: 1px dashed var(--rsa-border);
+	border: 1px dashed var(--rsa-border-strong);
 	border-radius: var(--rsa-radius);
-	padding: 1rem;
+	color: var(--rsa-muted);
+	padding: 1.5rem;
+	text-align: center;
+}
+
+@keyframes rsa-flash {
+	0% {
+		background-color: color-mix(in srgb, var(--rsa-accent) 22%, transparent);
+	}
+
+	100% {
+		background-color: transparent;
+	}
+}
+
+/* ------------------------------------------------------------------ */
+/* Preferences and modes                                               */
+/* ------------------------------------------------------------------ */
+
+@media (prefers-reduced-motion: reduce) {
+	.rsa-service__card,
+	.rsa-addon,
+	.rsa-addon__input,
+	.rsa-addon__input::after,
+	.rsa-service__cta,
+	.rsa-service__cta::after {
+		transition: none;
+	}
+
+	.rsa-service__card:hover,
+	.rsa-service__card:focus-within {
+		transform: none;
+	}
 }
 
 @media (forced-colors: active) {
@@ -230,11 +561,12 @@
 	.rsa-addon__input:checked {
 		background: Highlight;
 	}
-}
 
-@media (prefers-reduced-motion: reduce) {
-	.rsa-addon__input,
-	.rsa-addon__input::after {
-		transition: none;
+	.rsa-addon:has(.rsa-addon__input:checked) {
+		border-color: Highlight;
+	}
+
+	.rsa-service__cta {
+		border: 1px solid ButtonText;
 	}
 }
