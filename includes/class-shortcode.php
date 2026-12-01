@@ -12,7 +12,11 @@ defined( 'ABSPATH' ) || exit;
 /**
  * Shortcode wrapper around the shared renderer.
  *
- * Usage: [rsa_services heading="Latest services" count="3" show_delivery="yes"]
+ * Usage: [rsa_services heading="Latest services" count="3" show_delivery="yes" align="wide"]
+ *
+ * `align` accepts "wide" or "full" and adds the core alignwide/alignfull
+ * class, so in block themes the grid can break out of the narrow content
+ * column (the same option the block offers in its toolbar).
  */
 class Shortcode {
 
@@ -56,12 +60,20 @@ class Shortcode {
 				'count'         => Services_Query::DEFAULT_LIMIT,
 				'show_delivery' => 'yes',
 				'class'         => '',
+				'align'         => '',
 			),
 			$atts,
 			self::TAG
 		);
 
-		$classes = array_filter( array_map( 'sanitize_html_class', array_merge( array( 'rsa-services' ), explode( ' ', (string) $atts['class'] ) ) ) );
+		$classes = array_merge( array( 'rsa-services' ), explode( ' ', (string) $atts['class'] ) );
+
+		$align = sanitize_key( $atts['align'] );
+		if ( in_array( $align, array( 'wide', 'full' ), true ) ) {
+			$classes[] = 'align' . $align;
+		}
+
+		$classes = array_unique( array_filter( array_map( 'sanitize_html_class', $classes ) ) );
 
 		return $this->renderer->render(
 			array(
