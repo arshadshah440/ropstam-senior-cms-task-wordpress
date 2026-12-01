@@ -14,8 +14,11 @@
 ( function ( wp ) {
 	'use strict';
 
+	var __ = wp.i18n.__;
 	var _n = wp.i18n._n;
 	var sprintf = wp.i18n.sprintf;
+
+	var reduceMotion = window.matchMedia && window.matchMedia( '(prefers-reduced-motion: reduce)' ).matches;
 
 	/** @type {Map<string, Intl.NumberFormat>} */
 	var formatters = new Map();
@@ -60,18 +63,33 @@
 	 * @param {Intl.NumberFormat} formatter Currency formatter.
 	 */
 	function updateCard( card, formatter ) {
-		var cents = toInt( card.dataset.baseCents );
+		var baseCents = toInt( card.dataset.baseCents );
+		var addonCents = 0;
 		var days = toInt( card.dataset.baseDays );
 		var checked = card.querySelectorAll( 'input[data-cents]:checked' );
 
 		for ( var i = 0; i < checked.length; i++ ) {
-			cents += toInt( checked[ i ].dataset.cents );
+			addonCents += toInt( checked[ i ].dataset.cents );
 			days += toInt( checked[ i ].dataset.days );
 		}
 
 		var totalEl = card.querySelector( '[data-rsa-total]' );
 		if ( totalEl ) {
-			totalEl.textContent = formatter.format( cents / 100 );
+			totalEl.textContent = formatter.format( ( baseCents + addonCents ) / 100 );
+			pulse( totalEl );
+		}
+
+		var breakdownEl = card.querySelector( '[data-rsa-breakdown]' );
+		if ( breakdownEl ) {
+			breakdownEl.textContent = checked.length
+				? sprintf(
+					/* translators: 1: base price, 2: add-ons total, 3: number of add-ons. */
+					_n( '%1$s base + %2$s for %3$d add-on', '%1$s base + %2$s for %3$d add-ons', checked.length, 'rsa-service-addons' ),
+					formatter.format( baseCents / 100 ),
+					formatter.format( addonCents / 100 ),
+					checked.length
+				)
+				: __( 'Base price, no add-ons selected', 'rsa-service-addons' );
 		}
 
 		var daysEl = card.querySelector( '[data-rsa-days]' );
@@ -84,6 +102,21 @@
 				days
 			);
 		}
+	}
+
+	/**
+	 * Briefly highlight an element whose value just changed (CSS animation).
+	 *
+	 * @param {HTMLElement} el Element.
+	 */
+	function pulse( el ) {
+		if ( reduceMotion ) {
+			return;
+		}
+		el.classList.remove( 'is-updated' );
+		// Force a reflow so the animation restarts on rapid toggles.
+		void el.offsetWidth;
+		el.classList.add( 'is-updated' );
 	}
 
 	/**
