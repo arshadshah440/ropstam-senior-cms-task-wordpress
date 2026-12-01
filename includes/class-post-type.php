@@ -119,15 +119,15 @@ class Post_Type {
 	/**
 	 * Mark our meta keys as protected.
 	 *
-	 * @param bool   $protected Whether the key is protected.
-	 * @param string $meta_key  Meta key.
+	 * @param bool   $is_protected Whether the key is protected.
+	 * @param string $meta_key     Meta key.
 	 * @return bool
 	 */
-	public function protect_meta( $protected, $meta_key ) {
+	public function protect_meta( $is_protected, $meta_key ) {
 		if ( in_array( $meta_key, array( self::META_BASE_PRICE, self::META_DELIVERY_DAYS ), true ) ) {
 			return true;
 		}
-		return $protected;
+		return $is_protected;
 	}
 
 	/**
