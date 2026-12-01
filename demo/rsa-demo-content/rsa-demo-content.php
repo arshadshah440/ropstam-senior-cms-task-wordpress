@@ -72,7 +72,7 @@ function rsa_demo_content_seed() {
 		$content  = '<!-- wp:paragraph --><p>' . esc_html( $intro ) . '</p><!-- /wp:paragraph -->' . "\n\n";
 		$content .= '<!-- wp:rsa/services-calculator {"align":"wide"} /-->' . "\n\n";
 		$content .= '<!-- wp:heading --><h2 class="wp-block-heading">Same component via shortcode</h2><!-- /wp:heading -->' . "\n\n";
-		$content .= '<!-- wp:shortcode -->[rsa_services heading="" count="3"]<!-- /wp:shortcode -->' . "\n\n";
+		$content .= '<!-- wp:shortcode -->[rsa_services heading="" count="3" align="wide"]<!-- /wp:shortcode -->' . "\n\n";
 		$content .= '<!-- wp:paragraph --><p>Source code: <a href="https://github.com/arshadshah440/ropstam-senior-cms-task-wordpress">github.com/arshadshah440/ropstam-senior-cms-task-wordpress</a></p><!-- /wp:paragraph -->';
 
 		$page_id = wp_insert_post(
